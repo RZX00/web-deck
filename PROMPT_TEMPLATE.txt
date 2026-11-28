@@ -1,1 +1,1 @@
-帮我安装 Web Deck：https://raw.githubusercontent.com/RZX00/web-deck/main/docs/install.md
+Install the web-deck skill for me: https://raw.githubusercontent.com/RZX00/web-deck/main/docs/install.md
