@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  starter-build:
+    name: starter-build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Syntax check all engine, addon, script, and deck JS modules
+        shell: bash
+        run: |
+          shopt -s globstar
+          for f in skills/web-deck/resources/starter-engine/**/*.js skills/web-deck/resources/starter-engine/**/*.mjs; do
+            node --check "$f"
+          done
+      - name: Copy starter-engine and build standalone single-file HTML
+        shell: bash
+        run: |
+          WORK="${RUNNER_TEMP}/web-deck-smoke"
+          rm -rf "$WORK"
+          cp -R skills/web-deck/resources/starter-engine "$WORK"
+          cd "$WORK"
+          npm install
+          npm run build
+          test -s dist/main.html
+          ls -lh dist/main.html
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check SKILL.md line budget (<= 100 lines)
+        run: |
+          LINES=$(wc -l < skills/web-deck/SKILL.md)
+          echo "SKILL.md lines: $LINES"
+          test "$LINES" -le 100
+      - name: Check web-deck.skill archive matches skills/web-deck/
+        run: python3 tools/pack_skill.py --check

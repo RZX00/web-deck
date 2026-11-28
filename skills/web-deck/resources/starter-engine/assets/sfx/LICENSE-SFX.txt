@@ -1,0 +1,8 @@
+# CC0 Sound Effects Attribution Log (all CC0 1.0 Universal)
+
+- paper.mp3: 2421 B (0.548571s) | fs:82379 | title=paper flip 3.wav | author=gynation | license=CC0
+- click.mp3: 1585 B (0.339592s) | fs:476017 | title=Press with clicks.mp3 | author=Rvgerxini | license=CC0
+- thud.mp3: 1063 B (0.208980s) | fs:336495 | title=LowHit_01.wav | author=Faulkin | license=CC0
+- shutter.mp3: 1690 B (0.365714s) | fs:175517 | title=camera shutter.wav | author=mywhats | license=CC0
+
+Total encoded size: 6759 bytes (6.60 KB)

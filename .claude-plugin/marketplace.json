@@ -1,0 +1,19 @@
+{
+  "name": "web-deck",
+  "owner": {
+    "name": "rzx00",
+    "url": "https://github.com/RZX00"
+  },
+  "metadata": {
+    "description": "Single-file offline interactive WebGL2 HTML presentations with GLSL shaders, EN/CJK typography, hybrid WebAudio + CC0 foley, and automated visual QA.",
+    "version": "1.0.0",
+    "repository": "https://github.com/RZX00/web-deck"
+  },
+  "plugins": [
+    {
+      "name": "web-deck",
+      "description": "Interactive offline WebGL2 HTML presentation and visual essay builder for AI agents.",
+      "source": "./"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "web-deck-starter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "capture": "node scripts/capture-frames.mjs",
+    "export": "node scripts/export-video.mjs"
+  },
+  "dependencies": {
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.2.5",
+    "@fontsource-variable/geist-mono": "^5.2.5",
+    "@fontsource-variable/newsreader": "^5.2.5",
+    "@fontsource/unbounded": "^5.2.5",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.51.0"
+  }
+}
