@@ -2,7 +2,7 @@
 
 **English** | [简体中文](./README.zh-CN.md)
 
-Turn any topic or research brief into a **single-file, offline, interactive WebGL2 HTML presentation** (`dist/<slug>.html`) — reverse-engineering the craft of [*The Last Boring Slide*](https://thelastboringslide.com) ("The Last AI PowerPoint") into a reusable Agent Skill with GLSL shaders, procedural + CC0 audio, EN/CJK typography, and automated `2×` HiDPI visual QA.
+An Agent Skill that gives a coding agent a **starter engine, a single-file build, and capture checks** for interactive WebGL2 HTML presentations (`dist/<slug>.html`): beat-by-beat pacing, GLSL post-process addons, procedural + CC0 audio, EN/CJK typography. It was written after studying [*The Last Boring Slide*](https://thelastboringslide.com). It supplies the skeleton and the pipeline; it does **not** make an agent produce scenes of that quality (see [What you get, and what you do not](#what-you-get-and-what-you-do-not)).
 
 <p align="center">
   <img src="./docs/assets/banner.jpg" alt="Web Deck hero banner: warm drafting tabletop with Swiss typography (WEB DECK — Offline WebGL2 Presentations), a charcoal specification card with geometric wireframe diagrams, and a glass display plate split diagonally between a cyanotype 3D terrain grid and a Bayer-dithered coastal horizon" width="100%" />
@@ -12,25 +12,36 @@ Turn any topic or research brief into a **single-file, offline, interactive WebG
 
 ---
 
-## Reference Benchmark: *The Last Boring Slide*
+## Inspiration: *The Last Boring Slide*
 
 ![Reference benchmark frames from The Last Boring Slide (thelastboringslide.com, @fluxxrider): 01 Scale Breakout chart leaving the slide into open sky; 02 Procedural Fresnel ocean and tactile paper boat; 03 1/I world scaling with a 1.28 km domino towering over a city; 04 Branching Futures with a sunlit bay and interactive split divider](./docs/assets/benchmark-last-boring-slide.jpg)
 
-> **Attribution**: The 4 frames above are captures from the viral original [*The Last Boring Slide*](https://thelastboringslide.com) created by [@fluxxrider](https://x.com/fluxxrider) (generated via Claude Opus). `web-deck` does not claim authorship of those frames; it uses them as the **design & architectural benchmark** reverse-engineered into this skill.
+> **Attribution**: The 4 frames above are captures from the original [*The Last Boring Slide*](https://thelastboringslide.com) created by [@fluxxrider](https://x.com/fluxxrider) (generated via Claude Opus). `web-deck` does not claim authorship of those frames. They show the piece this project studied, **not** output of this skill.
 
-Why wrap this into an Agent Skill instead of using a raw one-shot prompt? One-shot prompts often degrade into sluggish, overflowing DOM slides or cluttered UI boxes. `web-deck` packages the underlying discipline into deterministic building blocks and automated QA:
+### What you get, and what you do not
 
-- **Scale Breakout & Inverse Scaling (`1/I`)**: Keep focal points near the origin and transform surrounding geometry or shader canvases cleanly across orders of magnitude (`01`, `03` above).
-- **Physical Lighting & Shared-Camera Split (`gfx.drawSplit`)**: Isolate competing worlds inside a single camera using `gl.scissor` and a draggable divider (`04` above).
-- **Modular WebGL2 / GLSL 300 es Addons**: Drop in `medium.js` (Paper → ASCII → 1-bit → 16-color Bayer pixels + `uRipple`), `halftone.js`, `blueprint.js`, and `dither-ink.js` over a bundled `three` starter engine.
-- **EN/CJK Typography & Just-Intonation Audio**: Frameless headline composition, `Intl.Segmenter("zh-CN")` word wrapping, kinsoku line-breaking, and a D1 Just-Intonation WebAudio synthesizer paired with bundled CC0 foley clips (`6.6 KB`).
+One-shot prompts for an HTML deck often degrade into sluggish DOM slides or cluttered UI boxes. `web-deck` gives the agent working parts instead:
+
+- **A deck runtime**: scenes made of timed beats, `→` / click pacing, presenter notes, deep links, transitions (`fade`, `portal-in`, `portal-out`, `line`, `tear`).
+- **Shared-camera split (`gfx.drawSplit`)**: two 3D scenes behind one camera with a draggable divider.
+- **Four GLSL 300 es post-process addons**: `medium.js` (Paper → ASCII → 1-bit → 16-color Bayer pixels + `uRipple`), `halftone.js`, `blueprint.js`, `dither-ink.js`.
+- **EN/CJK typography and audio**: `Intl.Segmenter("zh-CN")` word wrapping, kinsoku line-breaking, a Just-Intonation WebAudio synthesizer, and bundled CC0 foley clips (`6.6 KB`).
+- **Build and capture**: one offline HTML file, a contact sheet of every beat, blank-frame and dpr-layout checks, optional MP4 export.
+
+What it does not give:
+
+- **No ready-made scenes.** The engine ships rounded boxes, gears, a few procedural textures and a sky dome. Water, terrain, cities, crowds and characters are not bundled; the agent has to write them per scene. With only the bundled parts, output looks like simple geometry seen through a filter.
+- **No judgement of how a frame looks.** The capture checks catch blank frames and dpr layout drift. A frame that breaks the skill's own composition rules still passes.
+- **No thesis.** The source piece works because its argument is researched step by step; the skill cannot supply that.
+
+In the author's own trials (2026-11), decks built with this skill came out well below the piece it studied.
 
 ### Measured Starter Output (`starter-engine`)
 
 Running `npm install && npm run build && npm run capture` inside `skills/web-deck/resources/starter-engine/` on Windows 11 + Node.js produced:
 
 - **Single-File Bundle (`dist/main.html`)**: **1027.3 KB** total (`741.4 KB` inlined JS/CSS + `211.6 KB` Latin variable font subsets + `6.6 KB` CC0 foley MP3s) — opens directly from `file://` with zero CDN requests.
-- **Automated Visual QA (`npm run capture`)**: Checks 7 beat keyframes plus `2× HiDPI` rendering (`HiDPI MAD = 0`, `Errors = 0`), writing `preview-frames/contact-sheet.png` and `qa-report.json`.
+- **Capture checks (`npm run capture`)**: Renders 7 frames and checks that none is blank and that a `deviceScaleFactor: 2` render of the same physical size matches the 1× one (`HiDPI MAD = 0`, `Errors = 0`). Writes `preview-frames/contact-sheet.png` and `qa-report.json`.
 
 ---
 
@@ -132,7 +143,7 @@ Modular GLSL 300 es shader passes live in `skills/web-deck/resources/starter-eng
 ## Known Issues
 
 - **Single-HTML Budget vs. CJK Fonts / Photos**: Default inline budget is `2560 KB`. Unsubsetted multi-megabyte CJK fonts or uncompressed PNGs will trip the budget check; see `references/typography-and-audio.md` (`fonttools` subsetting) and `references/visual-mediums.md` (`1600×900` JPEG compression). Without embedded CJK `.woff2` subsets, Chinese copy falls back to OS system fonts.
-- **Headless Capture Browser Discovery**: `scripts/lib/chrome.mjs` locates local Chrome, Edge, or Chromium (override via `CHROME_PATH`). Without a browser installed, `npm run build` still emits the HTML deck, but `npm run capture` cannot run.
+- **Headless Capture Browser Discovery**: `scripts/lib/chrome.mjs` locates local Chrome, Edge, or Chromium (override via `CHROME_BIN`). Without a browser installed, `npm run build` still emits the HTML deck, but `npm run capture` cannot run.
 - **Remote Install Scripts**: `install.sh` and `install.ps1` follow tested patterns from sibling repos, but live curl/irm download execution has not yet been tested end-to-end across fresh OS sandboxes.
 
 ---
@@ -143,7 +154,7 @@ Modular GLSL 300 es shader passes live in `skills/web-deck/resources/starter-eng
 web-deck/
 ├── skills/web-deck/                    # Core Agent Skill (copy this folder to install)
 │   ├── SKILL.md                        # Compact entrypoint & workflow (78 lines)
-│   ├── references/                     # On-demand guides: visual-mediums, typography-and-audio, evolution
+│   ├── references/                     # On-demand guides: engine-api, visual-mediums, typography-and-audio, evolution
 │   └── resources/starter-engine/       # Runnable WebGL2/Three/Shader/Typography/Audio/QA template
 │       ├── engine/                     # gfx, typography, audio, overlay, transitions, world3d
 │       ├── addons/                     # medium, photo, halftone, blueprint, dither-ink
