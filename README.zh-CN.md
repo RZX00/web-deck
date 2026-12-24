@@ -2,7 +2,7 @@
 
 [English](./README.md) | **简体中文**
 
-把爆火的 [*The Last Boring Slide*](https://thelastboringslide.com)（“The Last AI PowerPoint”）拆解沉淀为任何 AI Agent 都能复用的技能包：根据主题或一手资料，一次产出**单文件、离线可交互的 WebGL2 HTML 演示文稿**（`dist/<slug>.html`）与自动化 `2×` HiDPI 视觉质检图。
+给 AI Agent 用的技能包：提供做交互式 WebGL2 HTML 演示文稿（`dist/<slug>.html`）要用的**起始引擎、单文件构建和截图检查**，含按拍翻页、GLSL 后期滤镜、程序化与 CC0 音效、中英排版。它是研究 [*The Last Boring Slide*](https://thelastboringslide.com) 之后写的，提供的是骨架和流水线，**不能**让 Agent 做出那个水平的场景（见[能得到什么，得不到什么](#能得到什么得不到什么)）。
 
 <p align="center">
   <img src="./docs/assets/banner.jpg" alt="Web Deck 头图：浅米色制图桌面上，左上角是 WEB DECK 与副标题及红色套准十字，左下角放着带有线框几何与时间轴波形的深灰技术规格卡，右侧玻璃展示板斜向分割成左侧蓝晒 3D 地形线框网格与右侧日光海岸 16 色抖动像素图" width="100%" />
@@ -12,25 +12,36 @@
 
 ---
 
-## 拆解标杆：*The Last Boring Slide*
+## 启发来源：*The Last Boring Slide*
 
 ![《The Last Boring Slide》原片 4 帧实拍标杆（thelastboringslide.com，@fluxxrider）：01 破框高塔；02 程序化海水与纸船光照；03 1/I 逆向缩放的 1.28 km 多米诺巨碑；04 共享相机双世界海湾对比](./docs/assets/benchmark-last-boring-slide.jpg)
 
-> **出处说明**：以上 4 帧截图取自 [@fluxxrider](https://x.com/fluxxrider) 用 Claude Opus 创作的现象级单文件作品 [*The Last Boring Slide*](https://thelastboringslide.com)。本仓库不冒充原作作者，而是将其视作**逆向拆解的视觉与工程标杆**。
+> **出处说明**：以上 4 帧截图取自 [@fluxxrider](https://x.com/fluxxrider) 用 Claude Opus 创作的现象级单文件作品 [*The Last Boring Slide*](https://thelastboringslide.com)。本仓库不冒充原作作者。这 4 帧是本项目研究的对象，**不是**本技能的产出。
 
-直接给大模型一句提示词写单文件 HTML 往往会退化成卡顿的 DOM 堆叠或混乱浮层框。`web-deck` 把原作背后的创作纪律封装成了可复用的工程骨架与质检门禁：
+### 能得到什么，得不到什么
 
-- **破框尺度与逆向缩放（`1/I`）**：在跨越数个数量级的 3D 镜头中保持焦点在原点附近、反向缩放周围世界，避免浮点抖动与深度崩溃（对应上图 `01`、`03`）。
-- **物理光照与共享相机 `gl.scissor` 分屏（`gfx.drawSplit`）**：同一相机视角下在左右两个平行 3D 世界间实时拖拽对照（对应上图 `04`）。
-- **模块化 GLSL 300 es 着色器插件**：内置 `medium.js`（纸面 → ASCII → 1-bit → 16 色 Bayer 抖动像素 + `uRipple` 扩散波）、`halftone.js`、`blueprint.js` 与 `dither-ink.js`。
-- **无框中英排版与纯律程序化音效**：使用 `Intl.Segmenter("zh-CN")` 分词与禁则断行，把文字直接落入干净负空间；声音采用 D1 纯律合成器与捆绑 CC0 拟音（`6.6 KB`）。
+直接给大模型一句提示词写单文件 HTML，常退化成卡顿的 DOM 堆叠或混乱的浮层框。`web-deck` 给 Agent 的是能跑的部件：
+
+- **演示运行时**：场景由带时长的拍组成，`→` 或点击翻拍，讲者备注，深链接，转场（`fade`、`portal-in`、`portal-out`、`line`、`tear`）。
+- **共享相机分屏（`gfx.drawSplit`）**：同一相机下两个 3D 场景，分界线可拖。
+- **四个 GLSL 300 es 后期滤镜**：`medium.js`（纸面 → ASCII → 1-bit → 16 色 Bayer 抖动像素 + `uRipple` 扩散波）、`halftone.js`、`blueprint.js`、`dither-ink.js`。
+- **中英排版与音效**：`Intl.Segmenter("zh-CN")` 分词、禁则断行、纯律 WebAudio 合成器、捆绑的 CC0 拟音（`6.6 KB`）。
+- **构建与截图**：一个离线 HTML 文件、每一拍的总览图、空白帧检查和缩放布局检查，可选导出 MP4。
+
+得不到的：
+
+- **没有现成场景。** 引擎自带倒角盒、齿轮、几种程序化贴图和一个天空穹顶。水面、地形、城市、人群、角色都没有，要 Agent 逐幕自己写。只用自带部件，画面是简单几何体套一层滤镜。
+- **不判断画面好不好看。** 截图检查只查空白帧和缩放后布局有没有变。违反技能自己构图规则的画面照样通过。
+- **不提供论点。** 原作成立，靠的是一步步有依据的论证，技能给不了这个。
+
+作者自己试用（2026-11）的结果：用本技能做出的演示稿，明显低于它研究的那部作品。
 
 ### 起始模板实测数据（`starter-engine`）
 
 在 Windows 11 + Node.js 下进入 `skills/web-deck/resources/starter-engine/` 运行 `npm install && npm run build && npm run capture`：
 
 - **单文件产物（`dist/main.html`）**：总大小 **1027.3 KB**（内联 JS/CSS `741.4 KB` + 拉丁可变字体子集 `211.6 KB` + CC0 拟音 MP3 `6.6 KB`），离线 `file://` 直接打开，零外部网络请求。
-- **自动化视觉质检（`npm run capture`）**：覆盖 7 个关键拍点与 `2× HiDPI` 缩放检查，`HiDPI MAD = 0`、`Errors = 0`，输出 `preview-frames/contact-sheet.png` 与 `qa-report.json`。
+- **截图检查（`npm run capture`）**：渲染 7 帧，检查没有空白帧，并检查 `deviceScaleFactor: 2`、物理尺寸相同的一帧与 1× 的一致（`HiDPI MAD = 0`、`Errors = 0`）。输出 `preview-frames/contact-sheet.png` 与 `qa-report.json`。
 
 ---
 
@@ -122,7 +133,7 @@ flowchart LR
 ## 已知问题
 
 - **单文件体积与中文字体/大图冲突**：默认打包预算上限为 `2560 KB`；直接内嵌未裁剪的大体积中文字体或大图会超限，需使用 `references/typography-and-audio.md`（`fonttools` 按用字子集化）与 `references/visual-mediums.md`（`1600×900` JPEG 压缩）流程；未嵌中文字体时回退系统字体。
-- **无头截图依赖本机浏览器**：`scripts/lib/chrome.mjs` 会查找本机 Chrome、Edge 或 Chromium（可通过 `CHROME_PATH` 环境变量覆盖）。无浏览器时 `npm run build` 仍可成功，但无法跑 `npm run capture`。
+- **无头截图依赖本机浏览器**：`scripts/lib/chrome.mjs` 会查找本机 Chrome、Edge 或 Chromium（可通过 `CHROME_BIN` 环境变量覆盖）。无浏览器时 `npm run build` 仍可成功，但无法跑 `npm run capture`。
 
 ---
 

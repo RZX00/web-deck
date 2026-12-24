@@ -45,8 +45,9 @@ Core composition rules:
 ## 3. Scaffold & Build (Low Freedom)
 
 1. Copy [resources/starter-engine/](./resources/starter-engine/) (comes with runnable `decks/main/` and CC0 `assets/sfx/`), run `npm install`, then test-build the starter immediately.
-2. **Scene Export Contract & Pacing**: Export `{ id, title, enterWith, hud: { page, label, color }, beats: [{ delay, dur, hold, page, note }], create(ctx) }` (`note` populates the `N`-key presenter drawer).
-3. **Use Safe Engine Primitives**:
+2. **Engine API**: Read [engine-api.md](./references/engine-api.md) before writing a scene; it lists the scene contract, `ctx`, `gfx`, text, audio and script options.
+3. **Scene Export Contract & Pacing**: Export `{ id, title, enterWith, hud: { page, label, color }, beats: [{ delay, dur, hold, page, note }], create(ctx) }` (`note` populates the `N`-key presenter drawer).
+4. **Use Safe Engine Primitives**:
    - **3D & Split Compare**: Always allocate `const hdr = gfx.target3D()` (with depth buffer) and use `gfx.drawSplit(sceneL, sceneR, camera, outTarget, splitX)` for scissor-isolated splits.
    - **Modular Shader Addons**: Compose `createMedium`, `createHalftone`, `createBlueprint`, or `createDitherInk` over LDR `tSrc` (`gfx.post` -> addon -> `ov.render`).
    - **2D Overlays & Hybrid Audio**: Create canvases via `ov.addCanvas(w, h, x, y)`, call `ov.render(target, true)` when clearing a 2D-only pass, and register imported clips with `audio.loadClip(name, src)`.
@@ -58,7 +59,7 @@ npm run build && npm run capture
 # Windows PowerShell 5.1: npm run build; if ($LASTEXITCODE -eq 0) { npm run capture }
 ```
 
-`build` checks inline bundle budgets (`2560 KB` default); `capture` runs automated blank-screen and `2×` HiDPI coverage checks (`qa-report.json`) and generates `preview-frames/contact-sheet.png`. Inspect `contact-sheet.png` first, zoom into any flagged or hero PNGs, verify live `→` pacing in HTTP preview, and run `npm run export` when an MP4 copy is needed.
+`build` checks inline bundle budgets (`2560 KB` default); `capture` runs blank-frame and dpr-layout checks (`qa-report.json`; they do not judge composition) and generates `preview-frames/contact-sheet.png`. Inspect `contact-sheet.png` first, zoom into any flagged or hero PNGs, verify live `→` pacing in HTTP preview, and run `npm run export` when an MP4 copy is needed.
 
 ## 5. Evolution Rule
 

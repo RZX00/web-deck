@@ -44,6 +44,6 @@ Combine zero-byte harmonic beds with tiny (`< 40 KB` total) bundled CC0 foley cl
 
 - **HiDPI Scaling (`engine/gfx.js`)**: `gfx.resize()` locks `renderer.setPixelRatio(1)` and passes full physical dimensions to `renderer.setSize(W, H, false)`, avoiding bottom-left `1/dpr` quarter-screen clipping on 150%/200% displays. Verify visually with `deviceScaleFactor: 2` in `capture-frames.mjs`.
 - **Portal Transitions (`engine/transitions.js`)**: In `portal-in`, keep both `zA >= 1.0` and `zB >= 1.0` so UV sampling stays inside `[0, 1]` without `CLAMP_TO_EDGE` border streaks.
-- **Terrain Grounding**: Anchor hillside buildings cleanly via shared height functions (`evalHeadlandY`) or `-12..-25` foundation extrusions so downhill corners never float.
+- **Terrain Grounding**: Anchor hillside buildings cleanly via one height function shared by the terrain and the buildings (write it in the scene; none is bundled) or `-12..-25` foundation extrusions so downhill corners never float.
 - **HUD Polarity & Deep-Link Starts**: Dynamically flip `hud.color(state)` when backgrounds shift between light paper, black terminal void, and bright pixel scenes (add a dark rounded scrim behind bottom-right telemetry over busy Bayer dithering). Begin primary beat framing quickly (`beatT = 0`) so `#scene-beat` deep-links never pause on blank screens.
 - **HTML CSS Shell Guard**: Retain `[hidden]{display:none!important}` in `scripts/build.mjs` so hidden `.over`/`.notes`/`.help` flex/grid panels never cover `#stage`.

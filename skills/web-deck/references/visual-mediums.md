@@ -5,7 +5,7 @@
 | Story Demand | Recommended Visual Medium | Native Strengths |
 | :--- | :--- | :--- |
 | Human stories, software-to-world shift, representation growth | **Medium Ladder** (`addons/medium.js` + `addons/photo.js`) | Tactile paper → monochrome ASCII → 1-bit → 4-color → 16-color dithered pixels + sprites → voxels → decoded photo |
-| Pure math, scale explosion, water, cosmos, typography | **Pure Procedural Geometry & Light** (`engine/world3d.js`) | Paper folds, dominoes, Fresnel water/caustics, `1M+` GPU instanced points, FBM cloud layers, satellite-textured globes |
+| Pure math, scale explosion, water, cosmos, typography | **Pure Procedural Geometry & Light** (written per scene) | `engine/world3d.js` bundles only rounded boxes, gears, wood / facade / paper-card textures, a studio environment and a sky dome with a cloud layer. Paper folds, dominoes, water and caustics, instanced point crowds and globes are **not** bundled; budget scene code for them |
 | Parodying software UI, receipts, clean binary comparison | **2D Orthographic SDF / Split Compare** (`tone: "none"`) | Crisp `#ffffff` backgrounds (`threshold > 0.9985` immune to dithering), analytical SDF frames, `gfx.drawSplit(...)` (`gl.scissor` dual-world split) |
 
 Keep complex vehicles, consumer hardware, architecture, and humans out of close-up primitive modeling; represent them through photography, medium quantization, or distant illuminated silhouettes. Avoid mixing plastic unlit 3D geometry next to photorealistic imagery in the same frame, and avoid wrapping scene copy in semi-transparent rounded UI boxes.
